@@ -7,34 +7,50 @@ import { ProfileAvatar } from './ProfileAvatar';
 
 interface ProfileEditorProps {
   profile: PlayerProfile;
+  title?: string;
+  inputId?: string;
   t: Translations;
   onUpdateProfile: (patch: Partial<PlayerProfile>) => void;
 }
 
 export const ProfileEditor: React.FC<ProfileEditorProps> = ({
   profile,
+  title,
+  inputId = 'profile-name-input',
   t,
   onUpdateProfile,
 }) => {
   return (
     <div className="rounded-2xl bg-[#1D120B] border-2 border-[#4A2E1B] p-4 space-y-4">
+      {title && (
+        <div className="flex items-center gap-2.5 pb-2 border-b border-white/10">
+          <ProfileAvatar avatar={profile.avatar} color={profile.color} size="sm" />
+          <p
+            className="text-sm sm:text-base font-bold text-amber-100"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            {title}
+          </p>
+        </div>
+      )}
+
       {/* Player Name Input */}
       <div>
         <label
-          htmlFor="profile-name-input"
+          htmlFor={inputId}
           className="block text-xs sm:text-sm font-bold text-amber-100/90 mb-1.5"
         >
           {t.playerNameLabel}
         </label>
         <div className="relative flex items-center">
           <input
-            id="profile-name-input"
+            id={inputId}
             type="text"
             maxLength={24}
             value={profile.name}
             onChange={(e) => onUpdateProfile({ name: e.target.value })}
             placeholder={t.playerNamePlaceholder}
-            data-testid="profile-name-input"
+            data-testid={inputId}
             className="w-full min-h-[46px] rounded-xl bg-[#2E1D12] border-2 border-[#5C3A23] focus:border-sky-400 px-3.5 pr-11 py-2 text-sm sm:text-base font-bold text-amber-50 placeholder:text-amber-200/45 focus:outline-none focus-visible:ring-3 focus-visible:ring-sky-400/60 transition-colors"
           />
           {profile.name.length > 0 && (
@@ -42,7 +58,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
               type="button"
               onClick={() => onUpdateProfile({ name: '' })}
               aria-label={t.clearNameAria}
-              data-testid="clear-profile-name"
+              data-testid={`clear-${inputId}`}
               className="absolute right-0.5 w-10 h-10 rounded-lg flex items-center justify-center text-amber-200/70 hover:text-amber-50 hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
             >
               <X className="w-4 h-4" />
@@ -64,7 +80,6 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   type="button"
                   aria-label={t.avatarNames[avatarId]}
                   aria-pressed={isActive}
-                  data-testid={`avatar-option-${avatarId}`}
                   onClick={() => onUpdateProfile({ avatar: avatarId })}
                   className={`min-w-[44px] min-h-[44px] rounded-xl border-2 flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-300 ${
                     isActive
@@ -91,7 +106,6 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   type="button"
                   aria-label={t.colorNames[colorId]}
                   aria-pressed={isActive}
-                  data-testid={`color-option-${colorId}`}
                   onClick={() => onUpdateProfile({ color: colorId })}
                   className={`min-w-[44px] min-h-[44px] rounded-xl border-2 flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-300 ${
                     theme.swatchBg

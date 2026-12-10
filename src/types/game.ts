@@ -2,6 +2,8 @@ export type MathOperation = 'addition' | 'subtraction' | 'multiplication' | 'div
 
 export type DifficultyLevel = 'easy' | 'medium' | 'hard';
 
+export type GradeLevel = 'grade1' | 'grade2' | 'grade3' | 'grade4' | 'grade5' | 'grade6';
+
 export interface MathQuestion {
   id: string;
   operation: MathOperation;
@@ -32,6 +34,15 @@ export type GameStatus =
 export type ProfileAvatarId = 'gem' | 'crown' | 'star' | 'rocket' | 'pickaxe' | 'compass';
 
 export type ProfileColorId = 'sky' | 'emerald' | 'amber' | 'rose' | 'violet';
+
+export type PlayerCount = 1 | 2;
+
+export interface PlayerStats {
+  score: number;
+  diamondsFound: number;
+  correctCount: number;
+  incorrectCount: number;
+}
 
 export interface PlayerProfile {
   name: string;

@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { Translations } from '../i18n/translations';
-import { MathQuestion } from '../types/game';
+import { GradeLevel, MathQuestion } from '../types/game';
 import { DiamondIcon } from './DiamondIcon';
 
 interface MathModalProps {
   question: MathQuestion;
   playerName: string;
+  grade: GradeLevel;
   t: Translations;
   onAnswerSubmitted: (isCorrect: boolean) => void;
   onContinue: () => void;
@@ -18,6 +19,7 @@ const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 export const MathModal: React.FC<MathModalProps> = ({
   question,
   playerName,
+  grade,
   t,
   onAnswerSubmitted,
   onContinue,
@@ -121,7 +123,7 @@ export const MathModal: React.FC<MathModalProps> = ({
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold tracking-wide text-sky-100 truncate">
-              {playerName} · {t.operations[question.operation]} · {t.challengeSuffix}
+              {playerName} · {t.grades[grade]} · {t.operations[question.operation]}
             </p>
             <h2
               id="math-modal-title"

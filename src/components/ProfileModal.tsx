@@ -1,22 +1,31 @@
 import React, { useEffect } from 'react';
 import { Check, X } from 'lucide-react';
 import { Translations } from '../i18n/translations';
-import { PlayerProfile } from '../types/game';
+import { PlayerCount, PlayerProfile } from '../types/game';
 import { getDisplayProfileName } from '../utils/profiles';
+import { MultiplayerToggle } from './MultiplayerToggle';
 import { ProfileAvatar } from './ProfileAvatar';
 import { ProfileEditor } from './ProfileEditor';
 
 interface ProfileModalProps {
-  profile: PlayerProfile;
+  playerCount: PlayerCount;
+  profile1: PlayerProfile;
+  profile2: PlayerProfile;
   t: Translations;
-  onUpdateProfile: (patch: Partial<PlayerProfile>) => void;
+  onPlayerCountChange: (count: PlayerCount) => void;
+  onUpdateProfile1: (patch: Partial<PlayerProfile>) => void;
+  onUpdateProfile2: (patch: Partial<PlayerProfile>) => void;
   onClose: () => void;
 }
 
 export const ProfileModal: React.FC<ProfileModalProps> = ({
-  profile,
+  playerCount,
+  profile1,
+  profile2,
   t,
-  onUpdateProfile,
+  onPlayerCountChange,
+  onUpdateProfile1,
+  onUpdateProfile2,
   onClose,
 }) => {
   useEffect(() => {
@@ -29,7 +38,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  const displayName = getDisplayProfileName(profile, t.defaultPlayerName);
+  const p1Name = getDisplayProfileName(
+    profile1,
+    playerCount === 2 ? t.player1Label : t.defaultPlayerName
+  );
+  const p2Name = getDisplayProfileName(profile2, t.player2Label);
 
   return (
     <div
@@ -38,11 +51,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       aria-modal="true"
       aria-labelledby="profile-modal-title"
     >
-      <div className="animate-modal-in w-full max-w-lg rounded-3xl bg-[#26170E] text-amber-50 shadow-2xl border-4 border-[#5C3A23] overflow-hidden my-auto">
+      <div className="animate-modal-in w-full max-w-2xl rounded-3xl bg-[#26170E] text-amber-50 shadow-2xl border-4 border-[#5C3A23] overflow-hidden my-auto">
         {/* Modal Header */}
         <div className="px-5 py-4 bg-[#2E1D12] border-b border-white/10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <ProfileAvatar avatar={profile.avatar} color={profile.color} size="md" />
+            <ProfileAvatar avatar={profile1.avatar} color={profile1.color} size="md" />
             <div className="min-w-0">
               <h2
                 id="profile-modal-title"
@@ -51,7 +64,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               >
                 {t.editProfile}
               </h2>
-              <p className="text-xs font-semibold text-amber-200/75 truncate">{displayName}</p>
+              <p className="text-xs font-semibold text-amber-200/75 truncate">
+                {playerCount === 2 ? `${p1Name} & ${p2Name}` : p1Name}
+              </p>
             </div>
           </div>
 
@@ -65,9 +80,41 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </button>
         </div>
 
-        {/* Profile Editor */}
-        <div className="p-5 space-y-5">
-          <ProfileEditor profile={profile} t={t} onUpdateProfile={onUpdateProfile} />
+        {/* Multiplayer Switch + Profile Editors */}
+        <div className="p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <span className="text-xs sm:text-sm font-bold text-amber-100/90">
+              {t.multiplayer}
+            </span>
+            <MultiplayerToggle
+              playerCount={playerCount}
+              t={t}
+              onChange={onPlayerCountChange}
+            />
+          </div>
+
+          <div
+            className={`grid gap-4 ${
+              playerCount === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'
+            }`}
+          >
+            <ProfileEditor
+              profile={profile1}
+              title={playerCount === 2 ? t.player1Label : undefined}
+              inputId="modal-player1-name-input"
+              t={t}
+              onUpdateProfile={onUpdateProfile1}
+            />
+            {playerCount === 2 && (
+              <ProfileEditor
+                profile={profile2}
+                title={t.player2Label}
+                inputId="modal-player2-name-input"
+                t={t}
+                onUpdateProfile={onUpdateProfile2}
+              />
+            )}
+          </div>
 
           <button
             type="button"

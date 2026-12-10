@@ -1,5 +1,6 @@
 import {
   DifficultyLevel,
+  GradeLevel,
   MathOperation,
   ProfileAvatarId,
   ProfileColorId,
@@ -90,7 +91,20 @@ export interface Translations {
   colorNames: Record<ProfileColorId, string>;
   prizeTitle: string;
   prizeMessage: (name: string, score: number) => string;
+  prizeMultiMessage: (winnersText: string) => string;
   prizeContinue: string;
+  multiplayer: string;
+  onePlayer: string;
+  twoPlayers: string;
+  player1Label: string;
+  player2Label: string;
+  yourTurn: string;
+  turnBanner: (name: string) => string;
+  winnerBanner: (name: string) => string;
+  tieResult: string;
+  fairTwoPlayerRule: (digsEach: number, diamondsEach: number) => string;
+  chooseGrade: string;
+  grades: Record<GradeLevel, string>;
 }
 
 export const TRANSLATIONS: Record<LanguageCode, Translations> = {
@@ -108,8 +122,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     levels: {
       easy: {
         label: 'Easy',
-        topic: 'Ones & Tens (+)',
-        summaryName: 'Easy (Addition · Ones & Tens)',
+        topic: 'Addition (+)',
+        summaryName: 'Easy (Addition)',
       },
       medium: {
         label: 'Medium',
@@ -197,7 +211,29 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     prizeTitle: 'You got a prize!',
     prizeMessage: (name, score) =>
       `Amazing, ${name}! You finished the game with ${score} points (over 15)!`,
+    prizeMultiMessage: (winnersText) =>
+      `Amazing, ${winnersText}! You finished the game with over 15 points!`,
     prizeContinue: 'Awesome! View Results',
+    multiplayer: 'Multiplayer',
+    onePlayer: '1 Player',
+    twoPlayers: '2 Players',
+    player1Label: 'Player 1',
+    player2Label: 'Player 2',
+    yourTurn: 'Your Turn',
+    turnBanner: (name) => `${name}'s turn — Click or tap any soil block to dig!`,
+    winnerBanner: (name) => `${name} Wins!`,
+    tieResult: "It's a Tie!",
+    fairTwoPlayerRule: (digsEach, diamondsEach) =>
+      `Fair 2P: ${digsEach} digs & ${diamondsEach} diamonds each · Matched math`,
+    chooseGrade: 'Choose Grade:',
+    grades: {
+      grade1: 'Grade 1',
+      grade2: 'Grade 2',
+      grade3: 'Grade 3',
+      grade4: 'Grade 4',
+      grade5: 'Grade 5',
+      grade6: 'Grade 6',
+    },
   },
   th: {
     subtitle: 'ขุดดิน · ค้นหาเพชรระยิบระยับ · ตอบคำถามคณิตศาสตร์เพื่อสะสมคะแนน!',
@@ -213,8 +249,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     levels: {
       easy: {
         label: 'ง่าย',
-        topic: 'หลักหน่วยและหลักสิบ (+)',
-        summaryName: 'ง่าย (บวก · หลักหน่วยและหลักสิบ)',
+        topic: 'การบวก (+)',
+        summaryName: 'ง่าย (การบวก)',
       },
       medium: {
         label: 'ปานกลาง',
@@ -302,7 +338,29 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     prizeTitle: 'คุณได้รับรางวัล!',
     prizeMessage: (name, score) =>
       `เก่งมาก ${name}! คุณเล่นจบเกมด้วยคะแนน ${score} คะแนน (มากกว่า 15)!`,
+    prizeMultiMessage: (winnersText) =>
+      `เก่งมาก ${winnersText}! คุณเล่นจบเกมด้วยคะแนนมากกว่า 15 คะแนน!`,
     prizeContinue: 'ยอดเยี่ยม! ดูสรุปผล',
+    multiplayer: 'ผู้เล่นหลายคน',
+    onePlayer: '1 คน',
+    twoPlayers: '2 คน',
+    player1Label: 'ผู้เล่น 1',
+    player2Label: 'ผู้เล่น 2',
+    yourTurn: 'ตาของคุณ',
+    turnBanner: (name) => `ตาของ ${name} — คลิกหรือแตะบล็อกดินเพื่อขุด!`,
+    winnerBanner: (name) => `${name} ชนะ!`,
+    tieResult: 'เสมอกัน!',
+    fairTwoPlayerRule: (digsEach, diamondsEach) =>
+      `แฟร์เพลย์: ขุดคนละ ${digsEach} ครั้ง · เพชรคนละ ${diamondsEach} เม็ด · โจทย์ระดับเดียวกัน`,
+    chooseGrade: 'เลือกระดับชั้น:',
+    grades: {
+      grade1: 'ป.1',
+      grade2: 'ป.2',
+      grade3: 'ป.3',
+      grade4: 'ป.4',
+      grade5: 'ป.5',
+      grade6: 'ป.6',
+    },
   },
   zh: {
     subtitle: '挖掘泥土 · 寻找闪亮钻石 · 解答数学题赢取积分！',
@@ -318,8 +376,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     levels: {
       easy: {
         label: '简单',
-        topic: '个位与十位 (+)',
-        summaryName: '简单（个位与十位加法）',
+        topic: '加法 (+)',
+        summaryName: '简单（加法）',
       },
       medium: {
         label: '中等',
@@ -407,7 +465,29 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     prizeTitle: '你获得了一个奖品！',
     prizeMessage: (name, score) =>
       `太棒了，${name}！你以 ${score} 分（超过 15 分）完成了游戏！`,
+    prizeMultiMessage: (winnersText) =>
+      `太棒了，${winnersText}！你们以超过 15 分的成绩完成了游戏！`,
     prizeContinue: '太棒了！查看结果',
+    multiplayer: '多人模式',
+    onePlayer: '1 位玩家',
+    twoPlayers: '2 位玩家',
+    player1Label: '玩家 1',
+    player2Label: '玩家 2',
+    yourTurn: '你的回合',
+    turnBanner: (name) => `${name} 的回合 — 点击或轻触土块开始挖掘！`,
+    winnerBanner: (name) => `${name} 获胜！`,
+    tieResult: '平局！',
+    fairTwoPlayerRule: (digsEach, diamondsEach) =>
+      `公平双人：每人 ${digsEach} 次挖掘 · ${diamondsEach} 颗钻石 · 同难度题目`,
+    chooseGrade: '选择年级：',
+    grades: {
+      grade1: '一年级',
+      grade2: '二年级',
+      grade3: '三年级',
+      grade4: '四年级',
+      grade5: '五年级',
+      grade6: '六年级',
+    },
   },
   ja: {
     subtitle: '土を掘って · キラキラのダイヤを見つけて · 算数クイズで得点しよう！',
@@ -423,8 +503,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     levels: {
       easy: {
         label: 'かんたん',
-        topic: '一の位と十の位 (+)',
-        summaryName: 'かんたん（たし算・一の位と十の位）',
+        topic: 'たし算 (+)',
+        summaryName: 'かんたん（たし算）',
       },
       medium: {
         label: 'ふつう',
@@ -512,7 +592,29 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     prizeTitle: 'ごほうびをゲット！',
     prizeMessage: (name, score) =>
       `すごい、${name}！${score}点（15点超え）でゲームをクリアしました！`,
+    prizeMultiMessage: (winnersText) =>
+      `すごい、${winnersText}！15点超えでゲームをクリアしました！`,
     prizeContinue: 'やったね！結果を見る',
+    multiplayer: 'マルチプレイ',
+    onePlayer: '1人プレイ',
+    twoPlayers: '2人プレイ',
+    player1Label: 'プレイヤー 1',
+    player2Label: 'プレイヤー 2',
+    yourTurn: 'あなたの番',
+    turnBanner: (name) => `${name} の番 — 土ブロックをクリックして掘ろう！`,
+    winnerBanner: (name) => `${name} の勝ち！`,
+    tieResult: '引き分け！',
+    fairTwoPlayerRule: (digsEach, diamondsEach) =>
+      `公平ルール：各 ${digsEach} 回掘り・ダイヤ各 ${diamondsEach} 個・同難度の問題`,
+    chooseGrade: '学年を選択:',
+    grades: {
+      grade1: '小1',
+      grade2: '小2',
+      grade3: '小3',
+      grade4: '小4',
+      grade5: '小5',
+      grade6: '小6',
+    },
   },
   es: {
     subtitle: 'Cava la tierra · Encuentra diamantes brillantes · ¡Resuelve mates para sumar!',
@@ -528,8 +630,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     levels: {
       easy: {
         label: 'Fácil',
-        topic: 'Unidades y Decenas (+)',
-        summaryName: 'Fácil (Suma · Unidades y Decenas)',
+        topic: 'Suma (+)',
+        summaryName: 'Fácil (Suma)',
       },
       medium: {
         label: 'Medio',
@@ -617,7 +719,29 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     prizeTitle: '¡Ganaste un premio!',
     prizeMessage: (name, score) =>
       `¡Increíble, ${name}! ¡Terminaste el juego con ${score} puntos (más de 15)!`,
+    prizeMultiMessage: (winnersText) =>
+      `¡Increíble, ${winnersText}! ¡Terminaron el juego con más de 15 puntos!`,
     prizeContinue: '¡Genial! Ver Resultados',
+    multiplayer: 'Multijugador',
+    onePlayer: '1 Jugador',
+    twoPlayers: '2 Jugadores',
+    player1Label: 'Jugador 1',
+    player2Label: 'Jugador 2',
+    yourTurn: 'Tu Turno',
+    turnBanner: (name) => `Turno de ${name} — ¡Haz clic o toca cualquier bloque para cavar!`,
+    winnerBanner: (name) => `¡Gana ${name}!`,
+    tieResult: '¡Empate!',
+    fairTwoPlayerRule: (digsEach, diamondsEach) =>
+      `2P justo: ${digsEach} turnos y ${diamondsEach} diamantes c/u · Mismo nivel`,
+    chooseGrade: 'Elige grado:',
+    grades: {
+      grade1: 'Grado 1',
+      grade2: 'Grado 2',
+      grade3: 'Grado 3',
+      grade4: 'Grado 4',
+      grade5: 'Grado 5',
+      grade6: 'Grado 6',
+    },
   },
   fr: {
     subtitle: 'Creuse la terre · Trouve des diamants étincelants · Résous des maths !',
@@ -633,8 +757,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     levels: {
       easy: {
         label: 'Facile',
-        topic: 'Unités & Dizaines (+)',
-        summaryName: 'Facile (Addition · Unités & Dizaines)',
+        topic: 'Addition (+)',
+        summaryName: 'Facile (Addition)',
       },
       medium: {
         label: 'Moyen',
@@ -722,7 +846,29 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     prizeTitle: 'Tu as gagné un prix !',
     prizeMessage: (name, score) =>
       `Incroyable, ${name} ! Tu as terminé la partie avec ${score} points (plus de 15) !`,
+    prizeMultiMessage: (winnersText) =>
+      `Incroyable, ${winnersText} ! Vous avez terminé la partie avec plus de 15 points !`,
     prizeContinue: 'Génial ! Voir les Résultats',
+    multiplayer: 'Multijoueur',
+    onePlayer: '1 Joueur',
+    twoPlayers: '2 Joueurs',
+    player1Label: 'Joueur 1',
+    player2Label: 'Joueur 2',
+    yourTurn: 'Ton Tour',
+    turnBanner: (name) => `Tour de ${name} — Clique ou touche un bloc pour creuser !`,
+    winnerBanner: (name) => `${name} Gagne !`,
+    tieResult: 'Égalité !',
+    fairTwoPlayerRule: (digsEach, diamondsEach) =>
+      `2J équitable : ${digsEach} coups & ${diamondsEach} diamants chacun · Niveau égal`,
+    chooseGrade: 'Choisir niveau :',
+    grades: {
+      grade1: 'Niveau 1',
+      grade2: 'Niveau 2',
+      grade3: 'Niveau 3',
+      grade4: 'Niveau 4',
+      grade5: 'Niveau 5',
+      grade6: 'Niveau 6',
+    },
   },
   id: {
     subtitle: 'Gali tanah · Temukan berlian berkilau · Jawab soal matematika untuk poin!',
@@ -738,8 +884,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     levels: {
       easy: {
         label: 'Mudah',
-        topic: 'Satuan & Puluhan (+)',
-        summaryName: 'Mudah (Penjumlahan · Satuan & Puluhan)',
+        topic: 'Penjumlahan (+)',
+        summaryName: 'Mudah (Penjumlahan)',
       },
       medium: {
         label: 'Sedang',
@@ -827,6 +973,28 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     prizeTitle: 'Kamu mendapatkan hadiah!',
     prizeMessage: (name, score) =>
       `Luar biasa, ${name}! Kamu menyelesaikan permainan dengan ${score} poin (lebih dari 15)!`,
+    prizeMultiMessage: (winnersText) =>
+      `Luar biasa, ${winnersText}! Kalian menyelesaikan permainan dengan skor lebih dari 15!`,
     prizeContinue: 'Mantap! Lihat Hasil',
+    multiplayer: 'Multipemain',
+    onePlayer: '1 Pemain',
+    twoPlayers: '2 Pemain',
+    player1Label: 'Pemain 1',
+    player2Label: 'Pemain 2',
+    yourTurn: 'Giliranmu',
+    turnBanner: (name) => `Giliran ${name} — Klik atau ketuk balok tanah untuk menggali!`,
+    winnerBanner: (name) => `${name} Menang!`,
+    tieResult: 'Seri!',
+    fairTwoPlayerRule: (digsEach, diamondsEach) =>
+      `Adil 2P: ${digsEach} galian & ${diamondsEach} berlian masing-masing · Soal seimbang`,
+    chooseGrade: 'Pilih Kelas:',
+    grades: {
+      grade1: 'Kelas 1',
+      grade2: 'Kelas 2',
+      grade3: 'Kelas 3',
+      grade4: 'Kelas 4',
+      grade5: 'Kelas 5',
+      grade6: 'Kelas 6',
+    },
   },
 };

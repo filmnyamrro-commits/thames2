@@ -1,21 +1,29 @@
 import React, { useEffect } from 'react';
 import { ArrowRight, Gift, Sparkles } from 'lucide-react';
 import { Translations } from '../i18n/translations';
+import { soundEngine } from '../utils/sound';
 import { DiamondIcon } from './DiamondIcon';
 
-interface PrizeModalProps {
-  playerName: string;
+export interface PrizeWinner {
+  name: string;
   score: number;
+}
+
+interface PrizeModalProps {
+  winners: PrizeWinner[];
   t: Translations;
   onContinue: () => void;
 }
 
 export const PrizeModal: React.FC<PrizeModalProps> = ({
-  playerName,
-  score,
+  winners,
   t,
   onContinue,
 }) => {
+  useEffect(() => {
+    soundEngine.playPrizeFanfare();
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
@@ -26,6 +34,9 @@ export const PrizeModal: React.FC<PrizeModalProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onContinue]);
+
+  const isMultiWinner = winners.length > 1;
+  const primary = winners[0];
 
   return (
     <div
@@ -56,17 +67,37 @@ export const PrizeModal: React.FC<PrizeModalProps> = ({
 
         {/* Prize Body */}
         <div className="p-6 space-y-5">
-          <div className="rounded-2xl bg-amber-50 border-2 border-amber-200 p-4 flex flex-col items-center gap-2">
+          <div className="rounded-2xl bg-amber-50 border-2 border-amber-200 p-4 flex flex-col items-center gap-2.5">
             <DiamondIcon className="w-12 h-12" />
-            <p className="text-base sm:text-lg font-bold text-stone-800 leading-snug">
-              {t.prizeMessage(playerName, score)}
-            </p>
-            <p
-              className="text-3xl font-bold font-mono tabular-nums text-amber-600"
-              data-testid="prize-score-value"
-            >
-              {score}
-            </p>
+            {isMultiWinner ? (
+              <>
+                <p className="text-base sm:text-lg font-bold text-stone-800 leading-snug">
+                  {t.prizeMultiMessage(winners.map((w) => w.name).join(' & '))}
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
+                  {winners.map((w, idx) => (
+                    <div key={`${w.name}-${idx}`} className="text-center">
+                      <p className="text-xs font-bold text-stone-600">{w.name}</p>
+                      <p className="text-2xl font-bold font-mono tabular-nums text-amber-600">
+                        {w.score}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-base sm:text-lg font-bold text-stone-800 leading-snug">
+                  {t.prizeMessage(primary.name, primary.score)}
+                </p>
+                <p
+                  className="text-3xl font-bold font-mono tabular-nums text-amber-600"
+                  data-testid="prize-score-value"
+                >
+                  {primary.score}
+                </p>
+              </>
+            )}
           </div>
 
           <button
