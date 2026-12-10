@@ -1,11 +1,13 @@
 import React from 'react';
 import { LogOut, RotateCcw, Trophy } from 'lucide-react';
 import { Translations } from '../i18n/translations';
-import { DifficultyLevel } from '../types/game';
+import { DifficultyLevel, PlayerProfile } from '../types/game';
+import { getDisplayProfileName } from '../utils/profiles';
 import { DiamondIcon } from './DiamondIcon';
+import { ProfileAvatar } from './ProfileAvatar';
 
 interface GameSummaryModalProps {
-  playerName: string;
+  playerProfile: PlayerProfile;
   level: DifficultyLevel;
   score: number;
   diamondsFound: number;
@@ -19,7 +21,7 @@ interface GameSummaryModalProps {
 }
 
 export const GameSummaryModal: React.FC<GameSummaryModalProps> = ({
-  playerName,
+  playerProfile,
   level,
   score,
   diamondsFound,
@@ -53,8 +55,16 @@ export const GameSummaryModal: React.FC<GameSummaryModalProps> = ({
       <div className="animate-modal-in w-full max-w-md rounded-3xl bg-[#FFFDF7] text-stone-900 shadow-2xl border-4 border-amber-400 overflow-hidden">
         {/* Celebration Header */}
         <div className="bg-gradient-to-b from-amber-400 to-amber-500 px-6 py-6 text-stone-950 text-center relative">
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-white/85 shadow-md flex items-center justify-center mb-3">
+          <div className="mx-auto w-16 h-16 rounded-2xl bg-white/85 shadow-md flex items-center justify-center mb-3 relative">
             <Trophy className="w-9 h-9 text-amber-600" />
+            <div className="absolute -bottom-1.5 -right-1.5">
+              <ProfileAvatar
+                avatar={playerProfile.avatar}
+                color={playerProfile.color}
+                size="sm"
+                className="bg-stone-900 shadow"
+              />
+            </div>
           </div>
           <h2
             id="summary-modal-title"
@@ -63,11 +73,8 @@ export const GameSummaryModal: React.FC<GameSummaryModalProps> = ({
           >
             {t.allSoilDug}
           </h2>
-          <p
-            className="text-base sm:text-lg font-bold text-amber-950 mt-1"
-            data-testid="summary-player-name"
-          >
-            {t.wellDonePlayer(playerName)}
+          <p className="text-base sm:text-lg font-bold text-amber-950 mt-1">
+            {t.wellDonePlayer(getDisplayProfileName(playerProfile, t.defaultPlayerName))}
           </p>
           <p className="text-sm font-semibold text-amber-950/85 mt-0.5">{encouragement}</p>
         </div>

@@ -21,7 +21,23 @@ export interface SoilBlock {
   textureSeed: number;
 }
 
-export type GameStatus = 'PLAYING' | 'DISCOVERING' | 'QUESTION' | 'GAME_OVER' | 'EXITED';
+export type GameStatus =
+  | 'SETUP'
+  | 'PLAYING'
+  | 'DISCOVERING'
+  | 'QUESTION'
+  | 'GAME_OVER'
+  | 'EXITED';
+
+export type ProfileAvatarId = 'gem' | 'crown' | 'star' | 'rocket' | 'pickaxe' | 'compass';
+
+export type ProfileColorId = 'sky' | 'emerald' | 'amber' | 'rose' | 'violet';
+
+export interface PlayerProfile {
+  name: string;
+  avatar: ProfileAvatarId;
+  color: ProfileColorId;
+}
 
 export interface BurstParticle {
   id: string;

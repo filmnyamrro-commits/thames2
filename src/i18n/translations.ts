@@ -1,4 +1,9 @@
-import { DifficultyLevel, MathOperation } from '../types/game';
+import {
+  DifficultyLevel,
+  MathOperation,
+  ProfileAvatarId,
+  ProfileColorId,
+} from '../types/game';
 
 export type LanguageCode = 'en' | 'id' | 'th' | 'zh' | 'ja' | 'es' | 'fr';
 
@@ -69,15 +74,23 @@ export interface Translations {
   thanksForPlaying: string;
   exitSubtitle: string;
   startGame: string;
-  playerDashboard: string;
+  welcomeTitle: string;
+  welcomeSubtitle: string;
+  editProfile: string;
   playerNameLabel: string;
   playerNamePlaceholder: string;
   clearNameAria: string;
   defaultPlayerName: string;
-  bestScore: string;
-  gamesPlayed: string;
-  playerGreeting: (name: string) => string;
+  chooseAvatar: string;
+  chooseColor: string;
+  doneEditing: string;
+  readyToDig: (name: string) => string;
   wellDonePlayer: (name: string) => string;
+  avatarNames: Record<ProfileAvatarId, string>;
+  colorNames: Record<ProfileColorId, string>;
+  prizeTitle: string;
+  prizeMessage: (name: string, score: number) => string;
+  prizeContinue: string;
 }
 
 export const TRANSLATIONS: Record<LanguageCode, Translations> = {
@@ -154,15 +167,37 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     thanksForPlaying: 'Thanks for Playing!',
     exitSubtitle: 'Ready to dig for more sparkling diamonds?',
     startGame: 'Start Game',
-    playerDashboard: 'Player Dashboard',
+    welcomeTitle: 'Who is Digging Today?',
+    welcomeSubtitle: 'Write your name, choose an avatar and color, and start digging!',
+    editProfile: 'Edit Profile',
     playerNameLabel: 'Player Name',
     playerNamePlaceholder: 'Write your name...',
     clearNameAria: 'Clear player name',
     defaultPlayerName: 'Explorer',
-    bestScore: 'Best Score',
-    gamesPlayed: 'Games Completed',
-    playerGreeting: (name) => `Playing as ${name}`,
+    chooseAvatar: 'Avatar',
+    chooseColor: 'Profile Color',
+    doneEditing: 'Done',
+    readyToDig: (name) => `Ready to dig, ${name}?`,
     wellDonePlayer: (name) => `Great job, ${name}!`,
+    avatarNames: {
+      gem: 'Gem',
+      crown: 'Crown',
+      star: 'Star',
+      rocket: 'Rocket',
+      pickaxe: 'Pickaxe',
+      compass: 'Compass',
+    },
+    colorNames: {
+      sky: 'Sky Blue',
+      emerald: 'Emerald Green',
+      amber: 'Golden Amber',
+      rose: 'Coral Rose',
+      violet: 'Royal Violet',
+    },
+    prizeTitle: 'You got a prize!',
+    prizeMessage: (name, score) =>
+      `Amazing, ${name}! You finished the game with ${score} points (over 15)!`,
+    prizeContinue: 'Awesome! View Results',
   },
   th: {
     subtitle: 'ขุดดิน · ค้นหาเพชรระยิบระยับ · ตอบคำถามคณิตศาสตร์เพื่อสะสมคะแนน!',
@@ -237,15 +272,37 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     thanksForPlaying: 'ขอบคุณที่ร่วมสนุก!',
     exitSubtitle: 'พร้อมกลับไปขุดหาเพชรระยิบระยับต่อหรือยัง?',
     startGame: 'เริ่มเกม',
-    playerDashboard: 'กระดานผู้เล่น',
+    welcomeTitle: 'วันนี้ใครจะมาช่วยขุดดิน?',
+    welcomeSubtitle: 'พิมพ์ชื่อของคุณ เลือกอวาตาร์และสี แล้วเริ่มขุดได้เลย!',
+    editProfile: 'แก้ไขโปรไฟล์',
     playerNameLabel: 'ชื่อผู้เล่น',
     playerNamePlaceholder: 'พิมพ์ชื่อของคุณ...',
     clearNameAria: 'ล้างชื่อผู้เล่น',
     defaultPlayerName: 'นักสำรวจ',
-    bestScore: 'คะแนนสูงสุด',
-    gamesPlayed: 'เกมที่เล่นจบ',
-    playerGreeting: (name) => `ผู้เล่น: ${name}`,
+    chooseAvatar: 'อวาตาร์',
+    chooseColor: 'สีโปรไฟล์',
+    doneEditing: 'เสร็จสิ้น',
+    readyToDig: (name) => `พร้อมขุดหรือยัง ${name}?`,
     wellDonePlayer: (name) => `เก่งมาก ${name}!`,
+    avatarNames: {
+      gem: 'อัญมณี',
+      crown: 'มงกุฎ',
+      star: 'ดาว',
+      rocket: 'จรวด',
+      pickaxe: 'พลั่วขุด',
+      compass: 'เข็มทิศ',
+    },
+    colorNames: {
+      sky: 'ฟ้า',
+      emerald: 'เขียวมรกต',
+      amber: 'เหลืองอำพัน',
+      rose: 'ชมพู',
+      violet: 'ม่วง',
+    },
+    prizeTitle: 'คุณได้รับรางวัล!',
+    prizeMessage: (name, score) =>
+      `เก่งมาก ${name}! คุณเล่นจบเกมด้วยคะแนน ${score} คะแนน (มากกว่า 15)!`,
+    prizeContinue: 'ยอดเยี่ยม! ดูสรุปผล',
   },
   zh: {
     subtitle: '挖掘泥土 · 寻找闪亮钻石 · 解答数学题赢取积分！',
@@ -320,15 +377,37 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     thanksForPlaying: '感谢游玩！',
     exitSubtitle: '准备好继续挖掘闪亮的钻石了吗？',
     startGame: '开始游戏',
-    playerDashboard: '玩家面板',
+    welcomeTitle: '今天谁来挖宝？',
+    welcomeSubtitle: '输入你的名字，选择头像和颜色，然后开始挖掘！',
+    editProfile: '编辑资料',
     playerNameLabel: '玩家姓名',
-    playerNamePlaceholder: '输入你的名字...',
+    playerNamePlaceholder: '写下你的名字...',
     clearNameAria: '清除玩家姓名',
     defaultPlayerName: '探险家',
-    bestScore: '最高分',
-    gamesPlayed: '完成局数',
-    playerGreeting: (name) => `当前玩家：${name}`,
+    chooseAvatar: '头像图标',
+    chooseColor: '档案颜色',
+    doneEditing: '完成',
+    readyToDig: (name) => `准备好挖掘了吗，${name}？`,
     wellDonePlayer: (name) => `干得好，${name}！`,
+    avatarNames: {
+      gem: '宝石',
+      crown: '皇冠',
+      star: '星星',
+      rocket: '火箭',
+      pickaxe: '矿镐',
+      compass: '指南针',
+    },
+    colorNames: {
+      sky: '天蓝',
+      emerald: '翡翠绿',
+      amber: '琥珀金',
+      rose: '玫瑰粉',
+      violet: '紫罗兰',
+    },
+    prizeTitle: '你获得了一个奖品！',
+    prizeMessage: (name, score) =>
+      `太棒了，${name}！你以 ${score} 分（超过 15 分）完成了游戏！`,
+    prizeContinue: '太棒了！查看结果',
   },
   ja: {
     subtitle: '土を掘って · キラキラのダイヤを見つけて · 算数クイズで得点しよう！',
@@ -403,15 +482,37 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     thanksForPlaying: '遊んでくれてありがとう！',
     exitSubtitle: 'またキラキラのダイヤを掘りに行こう！',
     startGame: 'ゲームを始める',
-    playerDashboard: 'プレイヤーダッシュボード',
+    welcomeTitle: '今日はだれが掘る？',
+    welcomeSubtitle: '名前を入力して、アバターとカラーを選んだら発掘スタート！',
+    editProfile: 'プロフィール編集',
     playerNameLabel: 'プレイヤー名',
     playerNamePlaceholder: '名前を入力...',
     clearNameAria: 'プレイヤー名をクリア',
     defaultPlayerName: '探検家',
-    bestScore: 'ベストスコア',
-    gamesPlayed: 'クリア回数',
-    playerGreeting: (name) => `プレイヤー: ${name}`,
+    chooseAvatar: 'アバター',
+    chooseColor: 'カラー',
+    doneEditing: '完了',
+    readyToDig: (name) => `${name}、発掘の準備はいい？`,
     wellDonePlayer: (name) => `よくできました、${name}さん！`,
+    avatarNames: {
+      gem: '宝石',
+      crown: '王冠',
+      star: 'スター',
+      rocket: 'ロケット',
+      pickaxe: 'つるはし',
+      compass: 'コンパス',
+    },
+    colorNames: {
+      sky: 'スカイブルー',
+      emerald: 'エメラルド',
+      amber: 'アンバー',
+      rose: 'ローズ',
+      violet: 'バイオレット',
+    },
+    prizeTitle: 'ごほうびをゲット！',
+    prizeMessage: (name, score) =>
+      `すごい、${name}！${score}点（15点超え）でゲームをクリアしました！`,
+    prizeContinue: 'やったね！結果を見る',
   },
   es: {
     subtitle: 'Cava la tierra · Encuentra diamantes brillantes · ¡Resuelve mates para sumar!',
@@ -486,15 +587,37 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     thanksForPlaying: '¡Gracias por Jugar!',
     exitSubtitle: '¿Listo para cavar en busca de más diamantes?',
     startGame: 'Comenzar Juego',
-    playerDashboard: 'Panel del Jugador',
+    welcomeTitle: '¿Quién Excava Hoy?',
+    welcomeSubtitle: '¡Escribe tu nombre, elige un avatar y color, y empieza a cavar!',
+    editProfile: 'Editar Perfil',
     playerNameLabel: 'Nombre del Jugador',
     playerNamePlaceholder: 'Escribe tu nombre...',
     clearNameAria: 'Borrar nombre del jugador',
     defaultPlayerName: 'Explorador',
-    bestScore: 'Mejor Puntuación',
-    gamesPlayed: 'Partidas Completadas',
-    playerGreeting: (name) => `Jugando como ${name}`,
+    chooseAvatar: 'Avatar',
+    chooseColor: 'Color del Perfil',
+    doneEditing: 'Listo',
+    readyToDig: (name) => `¿Listo para cavar, ${name}?`,
     wellDonePlayer: (name) => `¡Buen trabajo, ${name}!`,
+    avatarNames: {
+      gem: 'Gema',
+      crown: 'Corona',
+      star: 'Estrella',
+      rocket: 'Cohete',
+      pickaxe: 'Pico',
+      compass: 'Brújula',
+    },
+    colorNames: {
+      sky: 'Azul Cielo',
+      emerald: 'Verde Esmeralda',
+      amber: 'Ámbar Dorado',
+      rose: 'Rosa Coral',
+      violet: 'Violeta',
+    },
+    prizeTitle: '¡Ganaste un premio!',
+    prizeMessage: (name, score) =>
+      `¡Increíble, ${name}! ¡Terminaste el juego con ${score} puntos (más de 15)!`,
+    prizeContinue: '¡Genial! Ver Resultados',
   },
   fr: {
     subtitle: 'Creuse la terre · Trouve des diamants étincelants · Résous des maths !',
@@ -569,15 +692,37 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     thanksForPlaying: 'Merci d’avoir joué !',
     exitSubtitle: 'Prêt à creuser pour trouver plus de diamants ?',
     startGame: 'Commencer',
-    playerDashboard: 'Tableau du Joueur',
+    welcomeTitle: 'Qui Creuse Aujourd’hui ?',
+    welcomeSubtitle: 'Écris ton prénom, choisis un avatar et une couleur, puis creuse !',
+    editProfile: 'Modifier le Profil',
     playerNameLabel: 'Nom du Joueur',
     playerNamePlaceholder: 'Écris ton prénom...',
     clearNameAria: 'Effacer le nom du joueur',
     defaultPlayerName: 'Explorateur',
-    bestScore: 'Meilleur Score',
-    gamesPlayed: 'Parties Terminées',
-    playerGreeting: (name) => `Joueur : ${name}`,
+    chooseAvatar: 'Avatar',
+    chooseColor: 'Couleur du Profil',
+    doneEditing: 'Terminé',
+    readyToDig: (name) => `Prêt à creuser, ${name} ?`,
     wellDonePlayer: (name) => `Bravo, ${name} !`,
+    avatarNames: {
+      gem: 'Gemme',
+      crown: 'Couronne',
+      star: 'Étoile',
+      rocket: 'Fusée',
+      pickaxe: 'Pioche',
+      compass: 'Boussole',
+    },
+    colorNames: {
+      sky: 'Bleu Ciel',
+      emerald: 'Vert Émeraude',
+      amber: 'Ambre Doré',
+      rose: 'Rose Corail',
+      violet: 'Violet',
+    },
+    prizeTitle: 'Tu as gagné un prix !',
+    prizeMessage: (name, score) =>
+      `Incroyable, ${name} ! Tu as terminé la partie avec ${score} points (plus de 15) !`,
+    prizeContinue: 'Génial ! Voir les Résultats',
   },
   id: {
     subtitle: 'Gali tanah · Temukan berlian berkilau · Jawab soal matematika untuk poin!',
@@ -652,14 +797,36 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     thanksForPlaying: 'Terima Kasih Sudah Bermain!',
     exitSubtitle: 'Siap menggali untuk mencari lebih banyak berlian berkilau?',
     startGame: 'Mulai Bermain',
-    playerDashboard: 'Dasbor Pemain',
+    welcomeTitle: 'Siapa yang Menggali Hari Ini?',
+    welcomeSubtitle: 'Tulis namamu, pilih avatar dan warna, lalu mulai menggali!',
+    editProfile: 'Edit Profil',
     playerNameLabel: 'Nama Pemain',
     playerNamePlaceholder: 'Tulis namamu...',
     clearNameAria: 'Hapus nama pemain',
     defaultPlayerName: 'Penjelajah',
-    bestScore: 'Skor Terbaik',
-    gamesPlayed: 'Permainan Selesai',
-    playerGreeting: (name) => `Bermain sebagai ${name}`,
+    chooseAvatar: 'Avatar',
+    chooseColor: 'Warna Profil',
+    doneEditing: 'Selesai',
+    readyToDig: (name) => `Siap menggali, ${name}?`,
     wellDonePlayer: (name) => `Kerja bagus, ${name}!`,
+    avatarNames: {
+      gem: 'Permata',
+      crown: 'Mahkota',
+      star: 'Bintang',
+      rocket: 'Roket',
+      pickaxe: 'Beliung',
+      compass: 'Kompas',
+    },
+    colorNames: {
+      sky: 'Biru Langit',
+      emerald: 'Hijau Zamrud',
+      amber: 'Kuning Emas',
+      rose: 'Merah Mawar',
+      violet: 'Ungu',
+    },
+    prizeTitle: 'Kamu mendapatkan hadiah!',
+    prizeMessage: (name, score) =>
+      `Luar biasa, ${name}! Kamu menyelesaikan permainan dengan ${score} poin (lebih dari 15)!`,
+    prizeContinue: 'Mantap! Lihat Hasil',
   },
 };

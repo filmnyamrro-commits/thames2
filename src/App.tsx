@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CheckCircle2,
   Languages,
+  Pencil,
   Pickaxe,
   Play,
   RotateCcw,
@@ -12,7 +13,10 @@ import {
 import { DiamondIcon } from './components/DiamondIcon';
 import { GameSummaryModal } from './components/GameSummaryModal';
 import { MathModal } from './components/MathModal';
-import { PlayerDashboard } from './components/PlayerDashboard';
+import { PrizeModal } from './components/PrizeModal';
+import { ProfileAvatar } from './components/ProfileAvatar';
+import { ProfileEditor } from './components/ProfileEditor';
+import { ProfileModal } from './components/ProfileModal';
 import { SoilTile } from './components/SoilTile';
 import {
   LANGUAGE_OPTIONS,
@@ -24,9 +28,15 @@ import {
   DifficultyLevel,
   GameStatus,
   MathQuestion,
+  PlayerProfile,
   SoilBlock,
 } from './types/game';
 import { generateMathQuestion } from './utils/mathGenerator';
+import {
+  getDisplayProfileName,
+  loadPlayerProfile,
+  PROFILE_STORAGE_KEY,
+} from './utils/profiles';
 import { soundEngine } from './utils/sound';
 
 const LEVEL_STYLES: {
@@ -47,14 +57,11 @@ const LEVEL_STYLES: {
   },
 ];
 
-const GRID_ROWS = 5;
-const GRID_COLS = 8;
+const GRID_ROWS = 6;
+const GRID_COLS = 6;
 const TOTAL_BLOCKS = GRID_ROWS * GRID_COLS;
 const TOTAL_DIAMONDS = 12;
 const LANGUAGE_STORAGE_KEY = 'digging_soil_lang';
-const PLAYER_NAME_STORAGE_KEY = 'digging_soil_player_name';
-const BEST_SCORE_STORAGE_KEY = 'digging_soil_best_score';
-const GAMES_PLAYED_STORAGE_KEY = 'digging_soil_games_won';
 
 const LAYER_COLORS = [
   '#A46936',
@@ -75,24 +82,6 @@ function getInitialLanguage(): LanguageCode {
     // Ignore storage access errors
   }
   return 'en';
-}
-
-function getInitialPlayerName(): string {
-  try {
-    return window.localStorage.getItem(PLAYER_NAME_STORAGE_KEY) ?? '';
-  } catch {
-    return '';
-  }
-}
-
-function getInitialStoredNumber(key: string): number {
-  try {
-    const raw = window.localStorage.getItem(key);
-    const parsed = raw ? Number.parseInt(raw, 10) : 0;
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-  } catch {
-    return 0;
-  }
 }
 
 function createBoard(): SoilBlock[] {
@@ -124,16 +113,11 @@ function createBoard(): SoilBlock[] {
 
 export default function App() {
   const [language, setLanguage] = useState<LanguageCode>(() => getInitialLanguage());
-  const [playerName, setPlayerName] = useState<string>(() => getInitialPlayerName());
-  const [bestScore, setBestScore] = useState<number>(() =>
-    getInitialStoredNumber(BEST_SCORE_STORAGE_KEY)
-  );
-  const [gamesPlayed, setGamesPlayed] = useState<number>(() =>
-    getInitialStoredNumber(GAMES_PLAYED_STORAGE_KEY)
-  );
+  const [profile, setProfile] = useState<PlayerProfile>(() => loadPlayerProfile());
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [level, setLevel] = useState<DifficultyLevel>('easy');
   const [blocks, setBlocks] = useState<SoilBlock[]>(() => createBoard());
-  const [status, setStatus] = useState<GameStatus>('PLAYING');
+  const [status, setStatus] = useState<GameStatus>('SETUP');
   const [score, setScore] = useState(0);
   const [diamondsFound, setDiamondsFound] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
@@ -145,10 +129,11 @@ export default function App() {
   const [scoreDelta, setScoreDelta] = useState<{ id: number; text: string; positive: boolean } | null>(
     null
   );
+  const [prizeDismissed, setPrizeDismissed] = useState(false);
 
   const timersRef = useRef<number[]>([]);
   const t = TRANSLATIONS[language];
-  const displayPlayerName = playerName.trim() || t.defaultPlayerName;
+  const activePlayerName = getDisplayProfileName(profile, t.defaultPlayerName);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -161,11 +146,11 @@ export default function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(PLAYER_NAME_STORAGE_KEY, playerName);
+      window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
     } catch {
       // Ignore storage access errors
     }
-  }, [playerName]);
+  }, [profile]);
 
   const clearPendingTimers = useCallback(() => {
     timersRef.current.forEach((tId) => window.clearTimeout(tId));
@@ -202,13 +187,18 @@ export default function App() {
     setDiscoveringBlockId(null);
     setParticles([]);
     setScoreDelta(null);
+    setPrizeDismissed(false);
+  };
+
+  const handleUpdateProfile = (patch: Partial<PlayerProfile>) => {
+    setProfile((prev) => ({ ...prev, ...patch }));
   };
 
   const handleSelectLevel = (nextLevel: DifficultyLevel) => {
     if (nextLevel === level || status === 'DISCOVERING' || status === 'QUESTION') {
       return;
     }
-    if (status === 'EXITED') {
+    if (status === 'SETUP' || status === 'EXITED') {
       setLevel(nextLevel);
     } else if (dugCount === 0 && status === 'PLAYING') {
       setLevel(nextLevel);
@@ -223,6 +213,7 @@ export default function App() {
     setDiscoveringBlockId(null);
     setParticles([]);
     setScoreDelta(null);
+    setPrizeDismissed(false);
     setStatus('EXITED');
   };
 
@@ -254,29 +245,6 @@ export default function App() {
     timersRef.current.push(cleanupTimer);
   }, []);
 
-  const completeGame = useCallback((finalScore: number) => {
-    setBestScore((prev) => {
-      const nextBest = Math.max(prev, finalScore);
-      try {
-        window.localStorage.setItem(BEST_SCORE_STORAGE_KEY, String(nextBest));
-      } catch {
-        // Ignore storage access errors
-      }
-      return nextBest;
-    });
-    setGamesPlayed((prev) => {
-      const nextGames = prev + 1;
-      try {
-        window.localStorage.setItem(GAMES_PLAYED_STORAGE_KEY, String(nextGames));
-      } catch {
-        // Ignore storage access errors
-      }
-      return nextGames;
-    });
-    setStatus('GAME_OVER');
-    soundEngine.playVictory();
-  }, []);
-
   const handleDigBlock = (clickedBlock: SoilBlock) => {
     if (status !== 'PLAYING' || clickedBlock.dug) {
       return;
@@ -305,7 +273,8 @@ export default function App() {
       timersRef.current.push(modalTimer);
     } else if (newDugCount === TOTAL_BLOCKS) {
       const endTimer = window.setTimeout(() => {
-        completeGame(score);
+        setStatus('GAME_OVER');
+        soundEngine.playVictory();
       }, 360);
       timersRef.current.push(endTimer);
     }
@@ -335,7 +304,8 @@ export default function App() {
     setDiscoveringBlockId(null);
 
     if (dugCount >= TOTAL_BLOCKS) {
-      completeGame(score);
+      setStatus('GAME_OVER');
+      soundEngine.playVictory();
     } else {
       setStatus('PLAYING');
     }
@@ -370,12 +340,36 @@ export default function App() {
               >
                 DIGGING SOIL Y4 THAMES
               </h1>
-              <p className="text-xs sm:text-sm font-bold text-sky-900 mt-1">{t.subtitle}</p>
+              <p
+                className="text-sm sm:text-base font-bold text-sky-950 mt-1"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                Maylaff, Gea, Aaron, Sasya
+              </p>
+              <p className="text-xs sm:text-sm font-bold text-sky-900 mt-0.5">{t.subtitle}</p>
             </div>
           </div>
 
-          {/* Action Controls: Language Switcher, Sound Toggle & Restart */}
+          {/* Action Controls: Profile Button, Language Switcher, Sound Toggle & Restart */}
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {status !== 'SETUP' && (
+              <button
+                type="button"
+                onClick={() => setIsProfileModalOpen(true)}
+                data-testid="header-profile-button"
+                aria-label={`${t.editProfile}: ${activePlayerName}`}
+                className="min-h-[44px] px-3 py-1.5 rounded-xl font-bold text-sm bg-sky-950/90 hover:bg-sky-900 text-amber-50 border-2 border-white/30 shadow-[0_3px_0_#082f49] active:translate-y-0.5 transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-900 max-w-[190px]"
+              >
+                <ProfileAvatar
+                  avatar={profile.avatar}
+                  color={profile.color}
+                  size="sm"
+                />
+                <span className="truncate">{activePlayerName}</span>
+                <Pencil className="w-3.5 h-3.5 text-sky-300 shrink-0" aria-hidden="true" />
+              </button>
+            )}
+
             <label className="relative flex items-center min-h-[44px] rounded-xl bg-white border-2 border-sky-700/30 shadow-[0_3px_0_#0369a1] px-3 py-1.5 text-sky-950 font-bold text-sm cursor-pointer focus-within:ring-3 focus-within:ring-sky-900">
               <Languages className="w-4 h-4 text-sky-600 shrink-0 mr-1.5" aria-hidden="true" />
               <span className="sr-only">{t.languageLabel}</span>
@@ -412,14 +406,16 @@ export default function App() {
               <span>{soundEnabled ? t.soundOn : t.soundOff}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => handleRestart()}
-              className="min-h-[44px] px-4 py-2 rounded-xl font-bold text-sm bg-amber-400 hover:bg-amber-300 text-stone-950 border-2 border-amber-700/40 shadow-[0_3px_0_#b45309] active:translate-y-0.5 transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-stone-900"
-            >
-              <RotateCcw className="w-4 h-4 shrink-0" />
-              <span>{t.restart}</span>
-            </button>
+            {status !== 'SETUP' && (
+              <button
+                type="button"
+                onClick={() => handleRestart()}
+                className="min-h-[44px] px-4 py-2 rounded-xl font-bold text-sm bg-amber-400 hover:bg-amber-300 text-stone-950 border-2 border-amber-700/40 shadow-[0_3px_0_#b45309] active:translate-y-0.5 transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-stone-900"
+              >
+                <RotateCcw className="w-4 h-4 shrink-0" />
+                <span>{t.restart}</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -427,21 +423,95 @@ export default function App() {
         <div className="h-3 w-full bg-[#22C55E] border-t-2 border-[#4ADE80]" />
       </header>
 
-      {/* Main Underground Game Arena or Exited Screen */}
+      {/* Main Underground Game Arena, Entry Setup, or Exited Screen */}
       <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-5 flex flex-col gap-4">
-        {/* Player Name & Records Dashboard */}
-        <PlayerDashboard
-          playerName={playerName}
-          bestScore={bestScore}
-          gamesPlayed={gamesPlayed}
-          t={t}
-          onPlayerNameChange={setPlayerName}
-        />
+        {status === 'SETUP' ? (
+          <section
+            aria-label={t.welcomeTitle}
+            className="flex-1 flex items-center justify-center py-2"
+          >
+            <div className="animate-modal-in w-full max-w-2xl rounded-3xl bg-[#26170E] border-4 border-[#4A2E1B] p-5 sm:p-7 shadow-2xl space-y-5">
+              <div className="flex items-center gap-4">
+                <ProfileAvatar
+                  avatar={profile.avatar}
+                  color={profile.color}
+                  size="lg"
+                />
+                <div className="min-w-0">
+                  <h2
+                    className="text-2xl sm:text-3xl font-bold text-amber-100 leading-tight"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
+                    {t.welcomeTitle}
+                  </h2>
+                  <p className="text-xs sm:text-sm font-medium text-amber-200/80 mt-1">
+                    {t.welcomeSubtitle}
+                  </p>
+                </div>
+              </div>
 
-        {status === 'EXITED' ? (
+              <ProfileEditor
+                profile={profile}
+                t={t}
+                onUpdateProfile={handleUpdateProfile}
+              />
+
+              {/* Level Picker before starting */}
+              <div>
+                <p className="text-xs sm:text-sm font-bold text-amber-100/90 mb-2">
+                  {t.chooseLevel}
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {LEVEL_STYLES.map((option) => {
+                    const isActive = level === option.id;
+                    const levelCopy = t.levels[option.id];
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => handleSelectLevel(option.id)}
+                        aria-pressed={isActive}
+                        className={`min-h-[46px] rounded-xl px-3 py-2 border-2 transition-all text-left flex flex-col justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-300 ${
+                          isActive
+                            ? option.activeClass
+                            : 'bg-[#1D120B] text-amber-100/85 border-[#4A2E1B] hover:border-amber-300/60 hover:bg-[#26180F]'
+                        }`}
+                      >
+                        <span
+                          className="text-sm sm:text-base font-bold leading-tight whitespace-nowrap"
+                          style={{ fontFamily: 'var(--font-display)' }}
+                        >
+                          {levelCopy.label}
+                        </span>
+                        <span
+                          className={`text-[11px] sm:text-xs font-semibold leading-tight truncate ${
+                            isActive ? 'opacity-95' : 'text-amber-200/65'
+                          }`}
+                        >
+                          {levelCopy.topic}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleRestart()}
+                data-testid="setup-start-game"
+                className="w-full min-h-[56px] rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:translate-y-0.5 text-white font-bold text-xl shadow-[0_4px_0_#047857] transition-all flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                <Play className="w-6 h-6 fill-current" />
+                <span>{t.startGame}</span>
+              </button>
+            </div>
+          </section>
+        ) : status === 'EXITED' ? (
           <section
             aria-label="Game exited"
-            className="flex-1 flex items-center justify-center py-4"
+            className="flex-1 flex items-center justify-center py-8"
           >
             <div className="animate-modal-in w-full max-w-lg rounded-3xl bg-[#26170E] border-4 border-[#4A2E1B] p-6 sm:p-8 shadow-2xl text-center">
               <div className="mx-auto w-20 h-20 rounded-2xl bg-sky-950/50 border-2 border-sky-400/50 flex items-center justify-center mb-4">
@@ -453,9 +523,39 @@ export default function App() {
               >
                 {t.thanksForPlaying}
               </h2>
-              <p className="text-sm sm:text-base font-medium text-amber-200/80 mt-2 mb-6">
-                {t.exitSubtitle}
+              <p className="text-sm sm:text-base font-medium text-amber-200/80 mt-2 mb-5">
+                {t.readyToDig(activePlayerName)}
               </p>
+
+              {/* Active Player Card with Edit Trigger */}
+              <div className="rounded-2xl bg-[#1D120B] border-2 border-[#4A2E1B] px-4 py-3 flex items-center justify-between gap-3 mb-5 text-left">
+                <div className="flex items-center gap-3 min-w-0">
+                  <ProfileAvatar
+                    avatar={profile.avatar}
+                    color={profile.color}
+                    size="md"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-amber-200/70">
+                      {t.playerNameLabel}
+                    </p>
+                    <p
+                      className="text-base font-bold text-amber-50 truncate"
+                      style={{ fontFamily: 'var(--font-display)' }}
+                    >
+                      {activePlayerName}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsProfileModalOpen(true)}
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#2E1D12] hover:bg-[#3A2517] border border-[#5C3A23] text-xs sm:text-sm font-bold text-sky-300 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-300"
+                >
+                  <Pencil className="w-4 h-4 shrink-0" />
+                  <span>{t.editProfile}</span>
+                </button>
+              </div>
 
               {/* Level Picker before starting again */}
               <div className="mb-6 text-left">
@@ -647,7 +747,7 @@ export default function App() {
               className="rounded-3xl bg-[#26170E] border-4 border-[#4A2E1B] p-2.5 sm:p-5 shadow-2xl flex flex-col items-center"
             >
               {/* Progress & Guidance Bar */}
-              <div className="w-full max-w-[680px] flex flex-wrap items-center justify-between gap-2 mb-3.5 px-1">
+              <div className="w-full max-w-[560px] flex flex-wrap items-center justify-between gap-2 mb-3.5 px-1">
                 <p className="text-sm font-semibold text-amber-100/90">
                   {status === 'PLAYING'
                     ? t.promptPlay
@@ -661,9 +761,9 @@ export default function App() {
                 </p>
               </div>
 
-              {/* 5x8 Soil Layers Grid (40 blocks, 12 diamonds) */}
+              {/* 6x6 Soil Layers Grid (36 blocks, 12 diamonds) */}
               <div
-                className={`w-full max-w-[680px] grid grid-cols-8 gap-1 sm:gap-2 p-1.5 sm:p-3 rounded-2xl bg-[#160D07] border-2 border-[#3B2314] transition-opacity duration-200 ${
+                className={`w-full max-w-[560px] grid grid-cols-6 gap-1.5 sm:gap-2 p-2 sm:p-3 rounded-2xl bg-[#160D07] border-2 border-[#3B2314] transition-opacity duration-200 ${
                   isDiggingPaused && status !== 'DISCOVERING' ? 'opacity-75' : 'opacity-100'
                 }`}
               >
@@ -686,7 +786,7 @@ export default function App() {
               </div>
 
               {/* Quick Rules Legend */}
-              <div className="w-full max-w-[680px] mt-3.5 pt-3 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs sm:text-sm font-semibold text-amber-200/80">
+              <div className="w-full max-w-[560px] mt-3.5 pt-3 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs sm:text-sm font-semibold text-amber-200/80">
                 <span>{t.legendCorrect}</span>
                 <span aria-hidden="true">·</span>
                 <span>{t.legendWrong}</span>
@@ -702,17 +802,27 @@ export default function App() {
       {status === 'QUESTION' && activeQuestion && (
         <MathModal
           question={activeQuestion}
-          playerName={displayPlayerName}
+          playerName={activePlayerName}
           t={t}
           onAnswerSubmitted={handleAnswerSubmitted}
           onContinue={handleContinueDigging}
         />
       )}
 
+      {/* Prize Pop-Up Modal (only after game finishes if score > 15) */}
+      {status === 'GAME_OVER' && score > 15 && !prizeDismissed && (
+        <PrizeModal
+          playerName={activePlayerName}
+          score={score}
+          t={t}
+          onContinue={() => setPrizeDismissed(true)}
+        />
+      )}
+
       {/* End-of-Game Summary Modal */}
-      {status === 'GAME_OVER' && (
+      {status === 'GAME_OVER' && (score <= 15 || prizeDismissed) && (
         <GameSummaryModal
-          playerName={displayPlayerName}
+          playerProfile={profile}
           level={level}
           score={score}
           diamondsFound={diamondsFound}
@@ -723,6 +833,16 @@ export default function App() {
           t={t}
           onRestart={handleRestart}
           onExit={handleExit}
+        />
+      )}
+
+      {/* Profile Editor Modal (accessible anytime during play or exit) */}
+      {isProfileModalOpen && (
+        <ProfileModal
+          profile={profile}
+          t={t}
+          onUpdateProfile={handleUpdateProfile}
+          onClose={() => setIsProfileModalOpen(false)}
         />
       )}
     </div>
